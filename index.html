@@ -7,7 +7,18 @@ nav{height:84px}.fts{height:54px;width:auto}.qr{border:0;background:white;displa
 @media(max-width:940px){.arp aside{display:flex}.arp .grid{gap:10px}.arp .net{max-height:260px}.arp #quiz{order:-1}.arp .explain{min-height:0}}
 @media(max-width:680px){#route{display:grid;grid-template-columns:1fr 1fr;gap:4px}#route span{font-size:13px;padding:5px}.tabs button{padding:6px 3px;font-size:14px}.tabs #arp{flex:1.4}.pinghead{font-size:13px;gap:5px 12px}.pinghead code{font-size:14px}.pinghead b{order:-1;margin-left:0}#ping{padding:9px}.arp .flow{padding:10px}.arp #pair{font-size:13px}.arp .actions button,.arp .actions select{padding:6px;font-size:13px}.arp .board .row{gap:4px}.arp .heading{margin:10px 0}}
 @media(min-width:941px) and (max-height:870px){body.arp nav{height:60px}.arp .qr img{height:56px;width:56px}.arp .fts{height:45px}.arp .heading{margin:8px 0}.arp .heading p{display:none}.arp h1{font-size:26px}.arp #ping{padding:7px 14px;margin-bottom:8px}.arp #route{margin-top:5px}.arp #route span{padding:4px}.arp .net{max-height:clamp(205px,29vh,250px)}.arp .board{padding:9px 16px}.arp .pad{padding:8px 14px}.arp .flow{padding:10px 15px}.arp .explain{min-height:88px}.arp .actions{margin-top:6px}.arp td,.arp th{padding:4px}.arp .phases{margin-bottom:6px}.arp #entry{margin:3px 0}.arp aside{gap:7px}.arp table{margin:4px 0}.arp h2{font-size:17px}}
-#protocols{margin:8px 0 0;border-top:1px solid #dce4ef;padding-top:7px}#protocols summary{color:#174bc6}.definitions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.definitions>div{background:#f1f6fc;border-radius:10px;padding:12px 15px}.definitions h2{color:#134695}.definitions span{font-size:15px;margin-left:4px;font-weight:600;letter-spacing:normal}.definitions p:last-child{margin-bottom:0}.remember{margin:6px 0;color:#163f73}@media(max-width:850px){.definitions{grid-template-columns:1fr}.definitions span{display:block;margin-left:0}}</style>
+#protocols{margin:8px 0 0;border-top:1px solid #dce4ef;padding-top:7px}#protocols summary{color:#174bc6}.definitions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.definitions>div{background:#f1f6fc;border-radius:10px;padding:12px 15px}.definitions h2{color:#134695}.definitions span{font-size:15px;margin-left:4px;font-weight:600;letter-spacing:normal}.definitions p:last-child{margin-bottom:0}.remember{margin:6px 0;color:#163f73}@media(max-width:850px){.definitions{grid-template-columns:1fr}.definitions span{display:block;margin-left:0}}#quiz .ports{gap:6px;margin:10px 0}
+#ports button{padding:5px 1px;min-width:0;font-size:17px}
+#ports button.inputPort:disabled{background:#d6f7ff;color:#07546f;border:2px solid #129abd;opacity:1;cursor:not-allowed}
+#ports small{display:block;color:inherit;font-weight:600;font-size:12px}
+#ports button.on small{color:white}
+#quiz #incoming{color:#07546f;font-weight:600;margin:0 0 5px}
+#quiz h2{line-height:1.28}
+#feedback:empty{display:none}
+#quiz.ask{border-color:#5e8bea}
+#summaryPorts{font-size:16px;line-height:1.5}
+@media(max-width:940px){aside{display:flex}#quiz{order:-1}#quiz.ask{scroll-margin:10px}}
+</style>
 <header><nav><img class="fts" src="FTS_logo.png" alt="Staatliche Feintechnikschule"><strong>Switch-Labor</strong><small>INF3-I · TGEI</small><button class="qr push" aria-label="QR-Code vergrößern" onclick="document.getElementById('qrview').showModal()"><img src="QRCode.png" alt=""><span>QR-Code</span></button><button class="plain" id="help">Hilfe</button><button id="reset">Neu starten</button></nav></header>
 <main><div class="row heading"><div><h1>Wie lernt ein Switch?</h1><p class="muted">Verfolge einen Ethernet-Frame vom Sender bis zum Ziel.</p></div><div class="tabs push"><button id="guide" class="on">Arbeitsblatt</button><button id="arp">Erster Ping mit ARP</button><button id="free">Frei testen</button></div></div>
 <section id="ping" hidden aria-label="Ping von A nach B">
@@ -27,15 +38,15 @@ nav{height:84px}.fts{height:54px;width:auto}.qr{border:0;background:white;displa
 <p class="remember"><b>Merke</b> · ARP klärt, an welche MAC-Adresse A senden muss. Mit ICMP prüft A beim Ping, ob B antwortet.</p>
 </details></section><div class="grid"><section class="panel"><div class="board"><div class="row"><small id="count"></small><span class="frame push" id="pair"></span><div id="pick" class="row push" hidden><select id="src" aria-label="Sender"></select> an <select id="dst" aria-label="Ziel"></select></div></div>
 <svg class="net" id="net" viewBox="0 0 680 312" role="img" aria-label="Switch mit vier Anschlüssen. PC A an Port 1, B an 2, C an 3, D an 4."></svg>
-<div class="legend"><span><i style="background:#51d9ff"></i>Sender</span><span><i style="background:#ffbf56"></i>Ziel</span><span><i style="background:#55e3ae"></i>Weitere Kopie</span></div></div>
+<div class="legend"><span><i style="background:#51d9ff"></i>Sender / Eingang</span><span><i style="background:#ffbf56"></i>Ziel</span><span><i style="background:#55e3ae"></i>Weitere Kopie</span></div></div>
 <div class="flow"><div class="phases" id="phases"></div><div class="explain" aria-live="polite"><h2 id="title"></h2><p id="desc"></p></div>
 <div class="actions"><button id="back">Zurück</button><button class="primary" id="step">Frame senden</button><button id="auto">Abspielen</button><select aria-label="Tempo" id="speed"><option value="4500">0,5×</option><option value="2400" selected>1×</option><option value="1300">2×</option></select></div></div></section>
 <aside><section class="panel pad"><div class="row"><h2>MAC-Adresstabelle</h2><small id="num" class="push"></small></div>
 <table><thead><tr><th>PC</th><th>MAC-Adresse</th><th>Port</th></tr></thead><tbody id="rows"></tbody></table>
 <div id="status" class="muted" aria-live="polite"></div></section>
-<section id="cache" class="panel pad" hidden><h2>ARP-Cache von PC A</h2><div id="entry" aria-live="polite"></div><small id="seen"></small></section><section class="panel pad" id="quiz"><h2>Welche Ports senden?</h2><p class="muted">Wähle alle Ausgangsports für diesen Frame.</p><div id="ports" class="ports"></div><button id="check" style="width:100%">Vermutung prüfen</button><p id="feedback" aria-live="polite"></p></section></aside></div>
+<section id="cache" class="panel pad" hidden><h2>ARP-Cache von PC A</h2><div id="entry" aria-live="polite"></div><small id="seen"></small></section><section class="panel pad" id="quiz"><div id="prediction" hidden><p id="incoming"></p><h2 id="question">Über welche Ports wird der Switch diesen Frame weiterleiten?</h2><div id="ports" class="ports" role="group" aria-labelledby="question"></div><button id="check" style="width:100%">Vermutung prüfen</button><p id="feedback" aria-live="polite"></p></div><div id="summaryPorts" aria-live="polite"></div></section></aside></div>
 <details class="panel pad" id="history"><summary>Protokoll zum Arbeitsblatt</summary><table><thead><tr><th>Nr.</th><th>Frame</th><th>Eingang</th><th>Gelernt / bestätigt</th><th>Ausgänge</th></tr></thead><tbody id="log"></tbody></table></details>
-<dialog id="modal"><h2>So funktioniert das Labor</h2><p>Wähle zuerst die vermuteten Ausgangsports. Mit „Frame senden“ und den nächsten Schritten folgst du dem Frame. „Abspielen“ führt einen Frame automatisch vor.</p><p><b>Lernen</b> · Der Switch merkt sich die Quell-MAC und den Eingangsport. Ein PC, der nur empfängt, bleibt unbekannt.</p><p><b>Weiterleiten</b> · Bei einem bekannten Ziel genügt ein Port. Bei einem unbekannten Einzelziel kopiert der Switch den Frame an alle anderen Ports im selben LAN. Das heißt Flooding.</p><p><b>Erster Ping mit ARP</b> · PC A kennt anfangs nur die IP-Adresse von B. ARP (Address Resolution Protocol) ermittelt die MAC-Adresse im lokalen Netz. Beim Ping verwendet A ICMP (Internet Control Message Protocol) für Echo-Anfrage und Echo-Antwort. Für jeden Ping zeigen wir ein Echo-Paar. In FILIUS kann ein Befehl mehrere Echo-Paare auslösen.</p><p><b>Arbeitsblatt und freies Testen</b> · Hier kennt der Sender bereits die Ziel-MAC. Die Einträge bleiben bis zum Neustart erhalten. Im freien Modus kannst du auch einen Broadcast an alle senden.</p><p>Der Moduswechsel beginnt mit einer leeren Tabelle. Mit „Zurück“ kannst du einzelne Schritte rückgängig machen.</p><form method="dialog"><button class="primary">Verstanden</button></form></dialog><footer><span>INF3-I · Pirmin Held</span><a id="imprint" href="impressum_switching.html">Impressum / Rechtliches</a></footer>
+<dialog id="modal"><h2>So funktioniert das Labor</h2><p>Starte mit „Frame senden“ oder „Abspielen“. Sobald der Switch die Quelle gelernt hat, pausiert die Wiedergabe. Der hellblaue Eingangsport ist gesperrt. Wähle die vermuteten Ausgangsports und prüfe deine Auswahl. Mit „Ziel suchen“ oder „Abspielen“ geht es weiter.</p><p><b>Lernen</b> · Der Switch merkt sich die Quell-MAC und den Eingangsport. Ein PC, der nur empfängt, bleibt unbekannt.</p><p><b>Weiterleiten</b> · Bei einem bekannten Ziel genügt ein Port. Bei einem unbekannten Einzelziel kopiert der Switch den Frame an alle anderen Ports im selben LAN. Das heißt Flooding.</p><p><b>Erster Ping mit ARP</b> · PC A kennt anfangs nur die IP-Adresse von B. ARP (Address Resolution Protocol) ermittelt die MAC-Adresse im lokalen Netz. Beim Ping verwendet A ICMP (Internet Control Message Protocol) für Echo-Anfrage und Echo-Antwort. Für jeden Ping zeigen wir ein Echo-Paar. In FILIUS kann ein Befehl mehrere Echo-Paare auslösen.</p><p><b>Arbeitsblatt und freies Testen</b> · Hier kennt der Sender bereits die Ziel-MAC. Die Einträge bleiben bis zum Neustart erhalten. Im freien Modus kannst du auch einen Broadcast an alle senden.</p><p>Der Moduswechsel beginnt mit einer leeren Tabelle. Mit „Zurück“ kannst du einzelne Schritte rückgängig machen.</p><form method="dialog"><button class="primary">Verstanden</button></form></dialog><footer><span>INF3-I · Pirmin Held</span><a id="imprint" href="impressum_switching.html">Impressum / Rechtliches</a></footer>
 <dialog id="qrview"><h2>Switch-Labor öffnen</h2><p>Scanne den QR-Code mit deiner Kamera.</p><img src="QRCode.png" alt="QR-Code zur öffentlichen Homepage"><a href="https://pirminheld.github.io/INF3-I_Switching/">https://pirminheld.github.io/INF3-I_Switching/</a><form method="dialog"><button class="primary">Schließen</button></form></dialog></main>
 <script>
 const $=id=>document.getElementById(id), pcs=[0,1,2,3], name=i=>'ABCD'[i], mac=i=>name(i)+(i+1), pc=i=>i===4?'Alle':'PC '+name(i), sequence=[[0,1],[1,0],[2,1],[0,3]], mapPorts=arr=>arr.map(i=>i+1).join(', ');
@@ -51,7 +62,7 @@ let packets='';
 for(let i of pcs){
 let x=85+170*i,u=226+76*i,y=130+(i===1||i===2?18:0),dir=x<u?-1:1,send=i===a,target=i===b||b===4&&!send,receive=phase===4&&out().includes(i),color=send?'#51d9ff':target?'#ffbf56':receive?'#55e3ae':'#93a9c8',active=send&&phase>0||receive;
 let path='M'+u+' 81 V'+(y-12)+' Q'+u+' '+y+' '+(u+12*dir)+' '+y+' H'+(x-12*dir)+' Q'+x+' '+y+' '+x+' '+(y+12)+' V194';
-svg+='<path d="'+path+'" stroke="'+(active?color:'#526d91')+'" stroke-width="'+(active?4:3)+'" fill="none"/><rect x="'+(u-21)+'" y="55" width="42" height="28" rx="5" fill="#0b1930" stroke="'+color+'" stroke-width="2"/><text x="'+u+'" y="76" text-anchor="middle" fill="'+color+'" font-size="19" font-weight="700">'+(i+1)+'</text>';
+svg+='<path d="'+path+'" stroke="'+(active?color:'#526d91')+'" stroke-width="'+(active?4:3)+'" fill="none"/><rect x="'+(u-21)+'" y="55" width="42" height="28" rx="5" fill="'+(send&&phase>0?color:'#0b1930')+'" stroke="'+color+'" stroke-width="2"/><text x="'+u+'" y="76" text-anchor="middle" fill="'+(send&&phase>0?'#071b30':color)+'" font-size="19" font-weight="700">'+(i+1)+'</text>';
 if(animate&&(phase===1&&send||receive)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)packets+='<g><rect x="-13" y="-9" width="26" height="18" rx="4" fill="'+color+'" stroke="#0a1934" stroke-width="2"/><path d="M-10 -6L0 1L10 -6" stroke="#142344" fill="none" stroke-width="2"/><animateMotion path="'+path+'" dur="'+Math.min(1.05,$('speed').value/1700)+'s" keyPoints="'+(send?'1;0':'0;1')+'" keyTimes="0;1" calcMode="linear" fill="remove"/></g>';
 svg+='<g transform="translate('+x+' 193)" text-anchor="middle" fill="'+color+'"><path d="M-5 49h10v9h15v4h-40v-4h15z"/><rect x="-44" y="0" width="88" height="50" rx="6" fill="#10223d" stroke="'+color+'" stroke-width="3"/><rect x="-38" y="6" width="76" height="38" rx="3" opacity=".12"/><text y="33" font-weight="700" font-size="23">'+pc(i)+'</text><text y="85" font-family="monospace" font-size="19">…'+mac(i)+'</text><text y="110" font-size="17" font-weight="600">'+(send?'Sender':receive?target?'Angenommen':'Verworfen':target?'Ziel':'')+'</text></g>'
 }
@@ -82,7 +93,7 @@ if(arp){
 draw(anim);
 $('phases').innerHTML=['Start','Eingang','Lernen','Zielsuche','Ausgabe'].map((t,i)=>'<span class="'+(phase===i?'now':phase>i?'done':'')+'">'+t+'</span>').join('');
 let info=[
-['Von '+pc(a)+' an '+(bc?'alle PCs':pc(b)), 'Der Frame trägt die Quell-MAC …'+mac(a)+' und die Ziel-MAC '+(bc?'FF:FF:FF:FF:FF:FF':'…'+mac(b))+'. Überlege zuerst, welche Ports ihn weiterleiten.'],
+['Von '+pc(a)+' an '+(bc?'alle PCs':pc(b)), 'Der Frame trägt die Quell-MAC …'+mac(a)+' und die Ziel-MAC '+(bc?'FF:FF:FF:FF:FF:FF':'…'+mac(b))+'. Sende den Frame zum Switch.'],
 ['Eingang an Port '+(a+1),pc(a)+' sendet den Frame. Der Switch liest die Quell-MAC …'+mac(a)+'. Welchen Eintrag kann er damit bilden?'],
 [repeat?'Eintrag bestätigt':'Neue Adresse gelernt','Der Switch merkt sich …'+mac(a)+' an Port '+(a+1)+'. '+(repeat?'Er aktualisiert den vorhandenen Eintrag.':'Er lernt nur aus der Absenderadresse.')],
 [bc?'Broadcast erkannt':hit?'Ziel gefunden':'Ziel noch unbekannt',bc?'FF:FF:FF:FF:FF:FF spricht alle Geräte im LAN an.':hit?'Die Ziel-MAC …'+mac(b)+' steht in der Tabelle. '+pc(b)+' ist an Port '+(b+1)+' erreichbar.':'Für …'+mac(b)+' fehlt ein Eintrag. Der Switch muss den Frame über alle anderen Ports senden.'],
@@ -93,7 +104,7 @@ if(arp){
  ['A kennt die IP-Adresse von B','B liegt im selben Netz. Im ARP-Cache von A fehlt die MAC-Adresse. A fragt per Broadcast an FF:FF:FF:FF:FF:FF: „Wer hat 192.168.0.2?“'],
  ['Nur B antwortet','B erkennt seine IP-Adresse und kennt aus der Anfrage die MAC von A. B sendet direkt an …A1: „192.168.0.2 gehört zu …B2.“'],
  ['Jetzt beginnt der eigentliche Ping','A kennt nun die Ziel-MAC …B2. A sendet eine ICMP-Echo-Anfrage. Prüfe vor dem Senden, ob der Switch den Port von B schon kennt.'],
- ['B beantwortet die Echo-Anfrage','B sendet die ICMP-Echo-Antwort an A mit der Ziel-MAC …A1. Welche Zuordnung steht schon in der Switch-Tabelle?'],
+ ['B beantwortet die Echo-Anfrage','B sendet die ICMP-Echo-Antwort an A mit der Ziel-MAC …A1.'],
  ['Zweiter Ping ohne neue ARP-Anfrage','Der Eintrag im ARP-Cache von A ist noch gültig. A kann sofort eine neue ICMP-Echo-Anfrage an …B2 senden.'],
  ['B antwortet erneut','B schickt die Echo-Antwort an …A1. Hat der Switch inzwischen auch C und D gelernt?']
  ][f];
@@ -115,10 +126,27 @@ $('status').textContent=phase===2?mac(a)+' an Port '+(a+1)+(repeat?' bestätigt.
 $('back').disabled=!stack.length;$('auto').disabled=phase===4;$('auto').textContent=timer?'Pause':'Abspielen';
 $('step').textContent=['Frame senden','Quelle lernen','Ziel suchen','Weiterleiten',end?'Protokoll ansehen':free?'Weiterer Frame':'Nächster Frame'][phase];
 if(arp&&phase===4&&!end)$('step').textContent=['Zur ARP-Antwort','Zur ICMP-Anfrage','Zur ICMP-Antwort','Zweiter Ping','Zur ICMP-Antwort'][f];
-$('ports').innerHTML=pcs.map(i=>'<button aria-pressed="'+selected.includes(i)+'" class="'+(selected.includes(i)?'on':'')+'" '+(phase===4?'disabled':'')+'>'+ (i+1)+'</button>').join('');
-$('check').disabled=!selected.length||phase===4;
-let correct=o.length===selected.length&&o.every(i=>selected.includes(i));
-$('feedback').textContent=phase===4?(selected.length?(correct?'Richtig! ':'Vergleiche deine Auswahl. '):'')+'Ausgangsports: '+mapPorts(o)+'.':checked?correct?'Richtig! Verfolge jetzt den Weg.':selected.includes(a)?'Der Switch sendet nicht zum Eingangsport zurück.':hit?'Die Zieladresse ist schon bekannt. Prüfe ihren Port.':'Berücksichtige alle Ports außer dem Eingangsport.':'';
+const asking=phase===2;
+$('quiz').classList.toggle('ask',asking);
+$('prediction').hidden=!asking;
+$('summaryPorts').hidden=asking;
+$('incoming').textContent='Der Frame ist an Port '+(a+1)+' eingegangen.';
+$('ports').innerHTML=asking?pcs.map(i=>{
+ const input=i===a, chosen=selected.includes(i);
+ return '<button data-port="'+i+'" aria-label="Port '+(i+1)+(input?', Eingang':'')+'" '+(input?'disabled class="inputPort"':'aria-pressed="'+chosen+'" class="'+(chosen?'on':'')+'"')+'>'+(i+1)+'<small>'+(input?'Eingang':'PC '+name(i))+'</small></button>';
+}).join(''):'';
+$('check').disabled=!selected.length||!asking;
+const correct=o.length===selected.length&&o.every(i=>selected.includes(i));
+$('feedback').textContent=checked&&asking?(correct?'Richtig! Mit „Ziel suchen“ prüft der Switch die Zieladresse.':bc?'Ein Broadcast erreicht alle anderen Ports. Versuche es noch einmal.':hit?'Suche den Eintrag für …'+mac(b)+' in der Tabelle.':'Das Ziel fehlt in der Tabelle. Denke an Flooding.'):'';
+const prediction=selected.length?'Deine Auswahl: '+mapPorts([...selected].sort())+'. ':'';
+const summary=[
+ ['Aktueller Frame',pc(a)+' sendet an '+(bc?'alle PCs':pc(b))+'. Zuerst lernt der Switch die Quelle, danach bist du dran.'],
+ ['Eingang an Port '+(a+1),'Der hellblaue Port verbindet '+pc(a)+' mit dem Switch. Der Switch sendet den Frame nicht dorthin zurück.'],
+ ['',''],
+ ['Zielsuche',prediction+(hit?'Die Zieladresse ist bekannt.':bc?'Der Frame ist an alle adressiert.':'Die Zieladresse fehlt in der Tabelle.')],
+ ['Ausgangsports: '+mapPorts(o),prediction+(selected.length?(correct?'Deine Auswahl stimmt.':'Vergleiche sie mit den markierten Leitungen.'):'Eingangsport '+(a+1)+' bleibt ausgenommen.')]
+][phase];
+$('summaryPorts').innerHTML='<h2>'+summary[0]+'</h2><p>'+summary[1]+'</p>';
 $('log').innerHTML=frames.concat(phase===4?[{a,b,o}]:[]).map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+(arp?types[i]+' · ':'')+name(f.a)+' an '+(f.b===4?'alle':name(f.b))+'</td><td>'+(f.a+1)+'</td><td>'+mac(f.a)+' an Port '+(f.a+1)+'</td><td>'+mapPorts(f.o)+'</td></tr>').join('')||'<tr><td colspan="5">Nach der ersten Weiterleitung erscheint hier dein Ergebnis.</td></tr>';
 }
 function stop(){clearInterval(timer);timer=null;$('auto').textContent='Abspielen'}
@@ -127,7 +155,9 @@ function next(){if(arp&&phase===0&&frames.length===0) document.getElementById('p
 if(phase===4&&!free&&frames.length===(arp?5:3)){$('history').open=true;$('history').scrollIntoView({block:'nearest'});return}
 stack.push({frames,phase,a,b,selected:[...selected],checked});
 if(phase===4){frames=frames.concat({a,b,o:out()});phase=0;clearGuess();if(!free)[a,b]=(arp?pingPairs:sequence)[frames.length]}else phase++;
-if(phase===4)stop();render(true)
+if(phase===2||phase===4)stop();
+render(true);
+if(phase===2)$('quiz').scrollIntoView({block:'nearest'});
 }
 function reset(mode,pingMode=false){stop();free=mode;arp=pingMode;if(arp) document.getElementById('protocols').open=true;frames=[];stack=[];phase=0;a=0;b=arp?4:1;clearGuess();$('history').open=false;render()}
 $('step').onclick=()=>{stop();next()};$('back').onclick=()=>{stop();if(stack.length){({frames,phase,a,b,selected,checked}=stack.pop());render()}};
@@ -136,6 +166,6 @@ $('help').onclick=()=>{stop();$('modal').showModal()};
 $('auto').onclick=()=>{if(timer)return stop();timer=setInterval(next,+$('speed').value);next()};
 $('speed').onchange=()=>{if(timer){clearInterval(timer);timer=setInterval(next,+$('speed').value)}};
 $('src').onchange=$('dst').onchange=()=>{a=+$('src').value;b=+$('dst').value;if(a===b)b=(a+1)%4;clearGuess();render()};
-$('ports').onclick=e=>{if(e.target.tagName!=='BUTTON'||phase===4)return;let i=+e.target.textContent-1;selected=selected.includes(i)?selected.filter(v=>v!==i):selected.concat(i);checked=false;render();$('ports').children[i].focus({preventScroll:true})};
+$('ports').onclick=e=>{const button=e.target.closest('button');if(!button||button.disabled||phase!==2)return;let i=Number(button.dataset.port);if(i===a)return;selected=selected.includes(i)?selected.filter(v=>v!==i):selected.concat(i);checked=false;render();$('ports').children[i].focus({preventScroll:true})};
 $('check').onclick=()=>{stop();checked=true;render()};reset(false,location.hash==='#arp')
 </script></html>
