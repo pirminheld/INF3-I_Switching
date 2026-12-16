@@ -39,7 +39,7 @@ nav{height:84px}.fts{height:54px;width:auto}.qr{border:0;background:white;displa
 <div class="definitions">
 <div><h2>ARP <span>Address Resolution Protocol</span></h2>
 <p>PC A kennt die IPv4-Adresse von B. Mit ARP findet A die passende MAC-Adresse im lokalen Netz.</p>
-<p><b>A fragt alle</b> „Wer hat 192.168.0.2?“<br><b>B antwortet A</b> „Ich. Meine MAC-Adresse endet auf B2.“</p>
+<p><b>A fragt alle</b> „Wer hat 192.168.0.2?“<br><b>B antwortet A</b> „Ich. Meine MAC-Adresse endet auf BB.“</p>
 <p>A speichert die Zuordnung vorübergehend im ARP-Cache.</p></div>
 <div><h2>ICMP <span>Internet Control Message Protocol</span></h2>
 <p>Mit dem Befehl <code>ping</code> prüft A über ICMP, ob B antwortet.</p>
@@ -59,18 +59,19 @@ nav{height:84px}.fts{height:54px;width:auto}.qr{border:0;background:white;displa
 <div class="actions"><button id="back">Zurück</button><button class="primary" id="step">Frame senden</button><button id="auto">Abspielen</button><select aria-label="Tempo" id="speed"><option value="4500">0,5×</option><option value="2400" selected>1×</option><option value="1300">2×</option></select></div></div></section>
 <aside><section class="panel pad"><div class="row"><h2>MAC-Adresstabelle</h2><small id="num" class="push"></small></div>
 <table><thead><tr><th>PC</th><th>MAC-Adresse</th><th>Port</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted">A ist der PC-Name, AA das Ende seiner MAC-Adresse. Die Zahl in der Spalte „Port“ zeigt den gelernten Anschluss.</p>
 <div id="status" class="muted" aria-live="polite"></div></section>
 <section id="cache" class="panel pad" hidden><h2>ARP-Cache von PC A</h2><div id="entry" aria-live="polite"></div><small id="seen"></small></section><section class="panel pad" id="quiz"><div id="prediction" hidden><p id="incoming"></p><h2 id="question">Über welche Ports wird der Switch diesen Frame weiterleiten?</h2><div id="ports" class="ports" role="group" aria-labelledby="question"></div><button id="check" style="width:100%">Vermutung prüfen</button><p id="feedback" aria-live="polite"></p></div><div id="summaryPorts" aria-live="polite"></div></section></aside></div>
 <details class="panel pad" id="history"><summary>Protokoll zum Arbeitsblatt</summary><table><thead><tr><th>Nr.</th><th>Frame</th><th>Eingang</th><th>Gelernt / bestätigt</th><th>Ausgänge</th></tr></thead><tbody id="log"></tbody></table></details>
 <dialog id="modal"><h2>So funktioniert das Labor</h2><p>Im Ping-Modus entscheidest du vor jedem Frame, ob der PC ARP oder ICMP benötigt. Bei einer falschen Wahl bekommst du einen Hinweis und kannst es erneut versuchen. Starte dann mit „Frame senden“ oder „Abspielen“. Sobald der Switch die Quelle gelernt hat, pausiert die Wiedergabe. Der hellblaue Eingangsport ist gesperrt. Wähle die vermuteten Ausgangsports und prüfe deine Auswahl. Mit „Ziel suchen“ oder „Abspielen“ geht es weiter.</p><p><b>Lernen</b> · Der Switch merkt sich die Quell-MAC und den Eingangsport. Ein PC, der nur empfängt, bleibt unbekannt.</p><p><b>Weiterleiten</b> · Bei einem bekannten Ziel genügt ein Port. Bei einem unbekannten Einzelziel kopiert der Switch den Frame an alle anderen Ports im selben LAN. Das heißt Flooding.</p><p><b>Erster Ping mit ARP</b> · PC A kennt anfangs nur die IP-Adresse von B. ARP (Address Resolution Protocol) ermittelt die MAC-Adresse im lokalen Netz. Beim Ping verwendet A ICMP (Internet Control Message Protocol) für Echo-Anfrage und Echo-Antwort. Für jeden Ping zeigen wir ein Echo-Paar. In FILIUS kann ein Befehl mehrere Echo-Paare auslösen.</p><p><b>Arbeitsblatt und freies Testen</b> · Hier kennt der Sender bereits die Ziel-MAC. Die Einträge bleiben bis zum Neustart erhalten. Im freien Modus kannst du auch einen Broadcast an alle senden.</p><p>Der Moduswechsel beginnt mit einer leeren Tabelle. Mit „Zurück“ kannst du einzelne Schritte rückgängig machen.</p><form method="dialog"><button class="primary">Verstanden</button></form></dialog><footer><span>INF3-I · Pirmin Held</span><a id="imprint" href="impressum_switching.html">Impressum / Rechtliches</a></footer>
 <dialog id="qrview"><h2>Switch-Labor öffnen</h2><p>Scanne den QR-Code mit deiner Kamera.</p><img src="QRCode.png" alt="QR-Code zur öffentlichen Homepage"><a href="https://pirminheld.github.io/INF3-I_Switching/">https://pirminheld.github.io/INF3-I_Switching/</a><form method="dialog"><button class="primary">Schließen</button></form></dialog></main>
 <script>
-const $=id=>document.getElementById(id), pcs=[0,1,2,3], name=i=>'ABCD'[i], mac=i=>name(i)+(i+1), pc=i=>i===4?'Alle':'PC '+name(i), sequence=[[0,1],[1,0],[2,1],[0,3]], mapPorts=arr=>arr.map(i=>i+1).join(', ');
+const $=id=>document.getElementById(id), pcs=[0,1,2,3], name=i=>'ABCD'[i], mac=i=>name(i).repeat(2), pc=i=>i===4?'Alle':'PC '+name(i), sequence=[[0,1],[1,0],[2,1],[0,3]], mapPorts=arr=>arr.map(i=>i+1).join(', ');
 const pingPairs=[[0,4],[1,0],[0,1],[1,0],[0,1],[1,0]];
 let choice='';
 const situations=[
  ['A kennt nur die IP-Adresse von B','PC A möchte herausfinden, welche MAC-Adresse im lokalen Netz zu 192.168.0.2 gehört.','Es geht zuerst um die Zuordnung einer IPv4-Adresse zu einer MAC-Adresse.'],
- ['B erkennt seine eigene IP-Adresse','PC B möchte A mitteilen, dass seine MAC-Adresse auf B2 endet.','B beantwortet die Frage nach seiner MAC-Adresse. Die Erreichbarkeit wird erst danach geprüft.'],
+ ['B erkennt seine eigene IP-Adresse','PC B möchte A mitteilen, dass seine MAC-Adresse auf BB endet.','B beantwortet die Frage nach seiner MAC-Adresse. Die Erreichbarkeit wird erst danach geprüft.'],
  ['A kennt jetzt die MAC-Adresse von B','PC A möchte mit einer Echo-Anfrage testen, ob PC B antwortet.','Die Adresse ist bereits bekannt. Jetzt geht es um die Erreichbarkeit.'],
  ['B hat die Echo-Anfrage erhalten','PC B möchte die Anfrage von A mit einer Echo-Antwort bestätigen.','B beantwortet den Erreichbarkeitstest. Es geht nicht um eine Adresszuordnung.'],
  ['A startet den zweiten Ping','Die MAC-Adresse von B ist noch gespeichert. A möchte erneut prüfen, ob B antwortet.','Eine erneute Adressauflösung ist nicht nötig. A sendet gleich die Echo-Anfrage.'],
@@ -122,7 +123,7 @@ if(arp){
  $('pair').textContent=pc(a)+' an '+(bc?'alle':pc(b));
  $('route').innerHTML=types.slice(second?4:0,second?6:4).map((t,j)=>{const i=second?j+4:j;return '<span class="'+(i===f?'current':i<f?'past':'')+'">'+(i<f?'✓ ':'')+(i>f||i===f&&waiting?'Frame '+(j+1):t)+'</span>'}).join('');
  $('entry').className=cached?'ready':'';
- $('entry').textContent=cached?'192.168.0.2 → 02:00:00:00:00:B2':'192.168.0.2 → noch unbekannt';
+ $('entry').textContent=cached?'192.168.0.2 → 02:00:00:00:00:BB':'192.168.0.2 → noch unbekannt';
  $('seen').textContent=f===0&&phase<4?'PC C hat noch keinen Frame erhalten.':'Bei PC C sichtbar: nur die ARP-Anfrage.';
 }
 draw(anim,waiting);
@@ -137,19 +138,19 @@ let info=[
 if(arp){
  if(phase===0)info=[
  ['A kennt die IP-Adresse von B','B liegt im selben Netz. Im ARP-Cache von A fehlt die MAC-Adresse. A fragt per Broadcast an FF:FF:FF:FF:FF:FF: „Wer hat 192.168.0.2?“'],
- ['Nur B antwortet','B erkennt seine IP-Adresse und kennt aus der Anfrage die MAC von A. B sendet direkt an …A1: „192.168.0.2 gehört zu …B2.“'],
- ['Jetzt beginnt der eigentliche Ping','A kennt nun die Ziel-MAC …B2. A sendet eine ICMP-Echo-Anfrage. Damit prüft A, ob B antwortet.'],
- ['B beantwortet die Echo-Anfrage','B sendet die ICMP-Echo-Antwort an A mit der Ziel-MAC …A1.'],
- ['Zweiter Ping ohne neue ARP-Anfrage','Der Eintrag im ARP-Cache von A ist noch gültig. A kann sofort eine neue ICMP-Echo-Anfrage an …B2 senden.'],
- ['B antwortet erneut','Auch die zweite Echo-Antwort gehört zu ICMP. B sendet sie direkt an …A1.']
+ ['Nur B antwortet','B erkennt seine IP-Adresse und kennt aus der Anfrage die MAC von A. B sendet direkt an …AA: „192.168.0.2 gehört zu …BB.“'],
+ ['Jetzt beginnt der eigentliche Ping','A kennt nun die Ziel-MAC …BB. A sendet eine ICMP-Echo-Anfrage. Damit prüft A, ob B antwortet.'],
+ ['B beantwortet die Echo-Anfrage','B sendet die ICMP-Echo-Antwort an A mit der Ziel-MAC …AA.'],
+ ['Zweiter Ping ohne neue ARP-Anfrage','Der Eintrag im ARP-Cache von A ist noch gültig. A kann sofort eine neue ICMP-Echo-Anfrage an …BB senden.'],
+ ['B antwortet erneut','Auch die zweite Echo-Antwort gehört zu ICMP. B sendet sie direkt an …AA.']
  ][f];
  if(phase===1)info=[types[f]+' an Port '+(a+1),'Quell-MAC …'+mac(a)+' · Ziel-MAC '+(bc?'FF:FF:FF:FF:FF:FF':'…'+mac(b))+'. Der Switch prüft zuerst den Absender.'];
- if(phase===2&&f===1)info=['Der Switch lernt B an Port 2','B sendet zum ersten Mal. Der Switch trägt …B2 an Port 2 ein. A erhält die Antwort erst im nächsten Weiterleitungsschritt.'];
+ if(phase===2&&f===1)info=['Der Switch lernt B an Port 2','B sendet zum ersten Mal. Der Switch trägt …BB an Port 2 ein. A erhält die Antwort erst im nächsten Weiterleitungsschritt.'];
  if(phase===3&&bc)info=['Die Zieladresse ist ein Broadcast','Die ARP-Anfrage geht absichtlich an alle anderen Ports. Auch mit voller Tabelle würde der Switch diesen Broadcast verteilen.'];
  if(phase===4)info=[
  ['B, C und D erhalten die Anfrage','Nur B hat die gesuchte IP-Adresse. C und D antworten nicht. Der Switch kennt bisher nur A, denn nur A hat gesendet.'],
- ['A speichert die Antwort im ARP-Cache','A ordnet 192.168.0.2 der MAC-Adresse …B2 zu. Der Switch kennt bereits beide Ports. Die nächste Nachricht kann gezielt an B gehen.'],
- ['Die erste Echo-Anfrage geht nur an B','Der Switch hat …B2 bereits aus der ARP-Antwort gelernt. C und D erhalten keine Kopie dieser ICMP-Anfrage.'],
+ ['A speichert die Antwort im ARP-Cache','A ordnet 192.168.0.2 der MAC-Adresse …BB zu. Der Switch kennt bereits beide Ports. Die nächste Nachricht kann gezielt an B gehen.'],
+ ['Die erste Echo-Anfrage geht nur an B','Der Switch hat …BB bereits aus der ARP-Antwort gelernt. C und D erhalten keine Kopie dieser ICMP-Anfrage.'],
  ['Erster Ping erfolgreich','A hat die Echo-Antwort erhalten. Vergleiche beide Tabellen. Starte jetzt einen zweiten Ping, während die Einträge noch gültig sind.'],
  ['Wieder nur Port 2','Die MAC-Adresse lag noch im ARP-Cache. Der Switch kennt den Zielport. C und D sehen auch diesmal keine Echo-Anfrage.'],
  ['Zweiter Ping erfolgreich','C und D haben nur empfangen. Ihre MAC-Adressen fehlen weiterhin in der Switch-Tabelle. Im Protokoll kannst du beide Durchläufe vergleichen.']
